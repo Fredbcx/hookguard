@@ -3,9 +3,8 @@ package main
 import (
 	"fmt"
 	"os"
-	"strings"
 
-	"github.com/Fredbcx/hookguard/internal/detector"
+	"github.com/Fredbcx/hookguard/internal/render"
 	"github.com/Fredbcx/hookguard/internal/scanner"
 )
 
@@ -36,26 +35,9 @@ func main() {
 		os.Exit(2)
 	}
 
-	if len(findings) == 0 {
-		fmt.Printf("hookguard: no issues found in %s\n", path)
-		return
-	}
+	render.Findings(findings)
 
-	for _, f := range findings {
-		printFinding(f)
-	}
-	os.Exit(1)
-}
-
-func printFinding(f detector.Finding) {
-	fmt.Printf("%s:%d:%d [%s] %s: %s\n",
-		f.File, f.Line, f.Col, f.RuleID, f.Severity, f.Description)
-	if br := f.BlastRadius; br != nil {
-		if len(br.EnvVarsRead) > 0 {
-			fmt.Printf("  env vars: %s\n", strings.Join(br.EnvVarsRead, ", "))
-		}
-		if len(br.ExfilTargets) > 0 {
-			fmt.Printf("  targets:  %s\n", strings.Join(br.ExfilTargets, ", "))
-		}
+	if len(findings) > 0 {
+		os.Exit(1)
 	}
 }

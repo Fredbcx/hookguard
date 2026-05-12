@@ -1,12 +1,13 @@
 package detector
 
 var invisibleRunes = []struct {
-	r    rune
-	name string
+	r           rune
+	name        string
+	canEscalate bool // RLO/bidi overrides can hide malicious content visually
 }{
-	{'\u202E', "RIGHT-TO-LEFT OVERRIDE (U+202E)"},
-	{'\u200B', "ZERO WIDTH SPACE (U+200B)"},
-	{'\uFEFF', "ZERO WIDTH NO-BREAK SPACE (U+FEFF)"},
+	{'\u202E', "RIGHT-TO-LEFT OVERRIDE (U+202E)", true},
+	{'\u200B', "ZERO WIDTH SPACE (U+200B)", false},
+	{'\uFEFF', "ZERO WIDTH NO-BREAK SPACE (U+FEFF)", false},
 }
 
 type unicodeDetector struct{}
@@ -20,6 +21,10 @@ func (d *unicodeDetector) Detect(path string, lines []string) []Finding {
 		for _, ir := range invisibleRunes {
 			for j, r := range line {
 				if r == ir.r {
+					var br *BlastRadius
+					if ir.canEscalate {
+						br = &BlastRadius{CanEscalate: true}
+					}
 					findings = append(findings, Finding{
 						File:        path,
 						Line:        i + 1,
@@ -27,6 +32,7 @@ func (d *unicodeDetector) Detect(path string, lines []string) []Finding {
 						RuleID:      "HG-001",
 						Severity:    High,
 						Description: "Invisible Unicode: " + ir.name,
+						BlastRadius: br,
 					})
 					break // one finding per rune type per line
 				}
