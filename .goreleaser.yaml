@@ -1,0 +1,57 @@
+project_name: hookguard
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: hookguard
+    binary: hookguard
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ignore:
+      - goos: windows
+        goarch: arm64
+    ldflags:
+      - -s -w
+      - -X main.version={{.Version}}
+      - -X main.commit={{.Commit}}
+      - -X main.date={{.Date}}
+
+archives:
+  - id: default
+    name_template: "{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        format: zip
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - '^docs:'
+      - '^test:'
+      - '^chore:'
+
+brews:
+  - repository:
+      owner: Fredbcx
+      name: homebrew-tap
+      token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
+    homepage: https://github.com/Fredbcx/hookguard
+    description: Security scanner for AI coding agent config files (CLAUDE.md, .cursor/rules/, AGENTS.md, .claude/settings.json)
+    license: MIT
+    test: |
+      system "#{bin}/hookguard", "--version"
+    install: |
+      bin.install "hookguard"
