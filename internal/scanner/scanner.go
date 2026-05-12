@@ -17,13 +17,16 @@ var defaultDetectors = []detector.Detector{
 }
 
 // relevantFile returns true when path matches a known agent-config filename.
+// CLAUDE.md and AGENTS.md are matched case-insensitively by suffix so that
+// variants like evil-claude.md, CLAUDE.local.md, etc. are included.
 func relevantFile(path string) bool {
 	base := filepath.Base(path)
+	baseLower := strings.ToLower(base)
 	norm := filepath.ToSlash(path)
 	switch {
-	case base == "CLAUDE.md":
+	case strings.HasSuffix(baseLower, "claude.md"):
 		return true
-	case base == "AGENTS.md":
+	case strings.HasSuffix(baseLower, "agents.md"):
 		return true
 	case base == "copilot-instructions.md" &&
 		filepath.Base(filepath.Dir(path)) == ".github":
@@ -31,7 +34,7 @@ func relevantFile(path string) bool {
 	case base == "settings.json" &&
 		filepath.Base(filepath.Dir(path)) == ".claude":
 		return true
-	case strings.HasSuffix(base, ".md") &&
+	case (strings.HasSuffix(base, ".md") || strings.HasSuffix(base, ".mdc")) &&
 		strings.Contains(norm, "/.cursor/rules/"):
 		return true
 	}

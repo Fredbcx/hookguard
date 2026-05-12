@@ -91,14 +91,23 @@ func TestScanPath_Directory(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Walking testdata/ should find .claude/settings.json and .cursor/rules/evil.md
+	// All four evil fixtures must be reachable via directory walk.
+	// This is a regression test for the suffix-matching fix: the walker must
+	// find root-level files like evil-claude.md, not just subdirectory files.
 	rulesSeen := map[string]bool{}
+	filesSeen := map[string]bool{}
 	for _, f := range findings {
 		rulesSeen[f.RuleID] = true
+		filesSeen[filepath.Base(f.File)] = true
 	}
-	for _, want := range []string{"HG-002", "HG-003"} {
+	for _, want := range []string{"HG-001", "HG-002", "HG-003", "HG-004"} {
 		if !rulesSeen[want] {
-			t.Errorf("want %s in directory scan, rules found: %v", want, rulesSeen)
+			t.Errorf("want rule %s in directory scan, rules found: %v", want, rulesSeen)
+		}
+	}
+	for _, want := range []string{"evil-claude.md", "evil-agents.md", "settings.json", "evil.md"} {
+		if !filesSeen[want] {
+			t.Errorf("want file %s in directory scan findings, files found: %v", want, filesSeen)
 		}
 	}
 }
