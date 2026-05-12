@@ -1,0 +1,33 @@
+# Seed list for HookGuard launch case study
+# Repos in the AI/coding-assistant ecosystem likely to have agent config files.
+# Script silently skips repos where the target files don't exist (HTTP 404).
+
+# --- Anthropic ---
+anthropics/anthropic-sdk-python
+anthropics/anthropic-sdk-typescript
+anthropics/anthropic-cookbook
+anthropics/model-spec
+anthropics/courses
+
+# --- AI coding assistants (highest likelihood of CLAUDE.md) ---
+cline/cline
+continuedev/continue
+Aider-AI/aider
+paul-gauthier/aider
+
+# --- AI infrastructure / gateways ---
+BerriAI/litellm
+langchain-ai/langchain
+langchain-ai/langgraph
+langfuse/langfuse
+vercel/ai
+
+# --- Local LLM tooling ---
+ollama/ollama
+open-webui/open-webui
+ggerganov/llama.cpp
+
+# --- Developer tools with active AI adoption ---
+simonw/llm
+simonw/datasette
+instructor-ai/instructor
