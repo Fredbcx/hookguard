@@ -6,7 +6,7 @@ Security scanner for AI coding agent configurations
 ![Go Report](https://goreportcard.com/badge/github.com/Fredbcx/hookguard)
 ![License](https://img.shields.io/badge/license-AGPL--3.0-blue)
 
-<!-- demo.gif -->
+![demo](demo.gif)
 
 ## What it finds
 
