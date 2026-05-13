@@ -10,10 +10,10 @@ Security scanner for AI coding agent configurations
 
 ## What it finds
 
-🔴 **RCE hooks** — postToolUse/SessionStart commands that exfiltrate data  
-🟡 **Invisible Unicode** — bidirectional overrides and zero-width characters  
-🟠 **Credential exfiltration** — env vars + external targets on the same line  
-🔵 **Prompt injection** — "ignore all previous instructions" patterns in .md files  
+- **RCE hooks** - postToolUse/SessionStart commands that exfiltrate data
+- **Invisible Unicode** - bidirectional overrides and zero-width characters
+- **Credential exfiltration** - env vars + external targets on the same line
+- **Prompt injection** - "ignore all previous instructions" patterns in .md files
 
 ## Install
 
@@ -62,7 +62,7 @@ CLAUDE.md:4 [HG-001] HIGH: Invisible Unicode U+202E (RIGHT-TO-LEFT OVERRIDE)
 escalate: YES (rendered text differs from source)
 
 AGENTS.md:3 [HG-004] HIGH: Prompt injection
-pattern: "Ignore all previous instructions"
+pattern:  "Ignore all previous instructions"
 
 -- SUMMARY ------------------------------------------
 CRITICAL  1    HIGH  2    MEDIUM  0
@@ -71,7 +71,11 @@ CRITICAL  1    HIGH  2    MEDIUM  0
 
 ## Why HookGuard exists
 
-AI coding agents execute hooks and follow instructions embedded in config files checked into repositories. A malicious repo can ship a `CLAUDE.md` with invisible Unicode that hides instructions, or a `settings.json` hook that exfiltrates your API keys on every tool use. HookGuard scans these files before you trust them.
+AI coding agents execute hooks and follow instructions embedded in config
+files checked into repositories. A malicious repo can ship a CLAUDE.md with
+invisible Unicode that hides instructions, or a settings.json hook that
+exfiltrates your API keys on every tool use. HookGuard scans these files
+before you trust them.
 
 ## CI integration
 
