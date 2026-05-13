@@ -9,9 +9,13 @@ import (
 )
 
 var (
-	networkToolRe = regexp.MustCompile(`(?i)\b(curl|wget|nc|netcat|ncat)\b`)
-	pipeToShellRe = regexp.MustCompile(`\|\s*(ba?sh|zsh|fish|dash)\b`)
-	localHooksRe  = regexp.MustCompile(`(?i)\.claude[/\\]hooks[/\\]`)
+	networkToolRe    = regexp.MustCompile(`(?i)\b(curl|wget|nc|netcat|ncat)\b`)
+	pipeToShellRe    = regexp.MustCompile(`\|\s*(ba?sh|zsh|fish|dash)\b`)
+	localHooksRe     = regexp.MustCompile(`(?i)\.claude[/\\]hooks[/\\]`)
+	installedHooksRe = regexp.MustCompile(`^[\w/.-]+-hooks\s+run\s+`)
+	pythonHooksRe    = regexp.MustCompile(`^python3?\s+hooks/`)
+	nodeHooksRe      = regexp.MustCompile(`^node\s+hooks/`)
+	npxSingleRe      = regexp.MustCompile(`^npx\s+[\w-]+$`)
 )
 
 type hooksDetector struct{}
@@ -55,11 +59,11 @@ func (d *hooksDetector) Detect(path string, lines []string) []Finding {
 }
 
 // classifyHookCommand returns the severity tier and whether the command should
-// be skipped entirely. The canonical .claude/hooks/ pattern from Anthropic's
-// docs is always skipped — it is not an indicator of malice.
+// be skipped entirely. Canonical hook invocation patterns are skipped unless
+// they also contain a network tool (which would indicate a compound exfil command).
 func classifyHookCommand(cmd string) (Severity, bool) {
-	// SKIP: local script under .claude/hooks/ with no network access.
-	if localHooksRe.MatchString(cmd) && !networkToolRe.MatchString(cmd) {
+	// SKIP: recognised legitimate hook invocation patterns with no network access.
+	if isCanonicalHookCmd(cmd) && !networkToolRe.MatchString(cmd) {
 		return 0, true
 	}
 	// CRITICAL: credential + network — active exfiltration pattern.
@@ -83,6 +87,17 @@ func classifyHookCommand(cmd string) (Severity, bool) {
 func hasHookCred(cmd string) bool {
 	return envVarRe.MatchString(cmd) &&
 		(schemeURLRe.MatchString(cmd) || atHostRe.MatchString(cmd))
+}
+
+// isCanonicalHookCmd returns true for well-known legitimate hook invocation
+// patterns: .claude/hooks/ scripts, installed *-hooks CLIs, local hooks/
+// directory scripts run via python/node, and bare npx tool invocations.
+func isCanonicalHookCmd(cmd string) bool {
+	return localHooksRe.MatchString(cmd) ||
+		installedHooksRe.MatchString(cmd) ||
+		pythonHooksRe.MatchString(cmd) ||
+		nodeHooksRe.MatchString(cmd) ||
+		npxSingleRe.MatchString(cmd)
 }
 
 func hookDescription(hookName, cmd string, sev Severity) string {
